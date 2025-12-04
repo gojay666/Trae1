@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小G聊天室 - 房间</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+            background-color: #fff;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-info h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .header-info p {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        
+        .btn-logout {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-logout:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .chat-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* 确保用户列表始终可见 */
+        .user-list {
+            flex-shrink: 0; /* 防止被压缩 */
+        }
+        
+        .user-list {
+            width: 250px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .user-list h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-list h3:before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #4caf50;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .avatar-text {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        
+        .user-status {
+            width: 8px;
+            height: 8px;
+            background-color: #4caf50;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            border: 2px solid white;
+        }
+        
+        .user-name {
+            font-size: 14px;
+            color: #333;
+            margin-left: 8px;
+        }
+        
+        .avatar-container {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .message-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f5f5;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message.system {
+            align-items: center;
+        }
+        
+        .message.system .message-content {
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            max-width: 80%;
+            text-align: center;
+        }
+        
+        .message.user {
+            align-items: flex-start;
+        }
+        
+        .message.user.me {
+            align-items: flex-end;
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .message.user.me .message-header {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar-text {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        
+        .message.user.me .message-avatar-text {
+            margin-right: 0;
+            margin-left: 8px;
+        }
+        
+        .message-username {
+            font-weight: 500;
+            margin-right: 8px;
+        }
+        
+        .message-time {
+            opacity: 0.7;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            background-color: white;
+            padding: 10px 15px;
+            border-radius: 18px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+        
+        /* 为iframe消息内容移除宽度限制 */
+        .message.iframe .message-content {
+            max-width: none;
+            padding: 0;
+            background-color: transparent;
+            box-shadow: none;
+            border-radius: 0;
+        }
+        
+        /* 音乐播放器样式 */
+        .message.music .message-content {
+            max-width: 400px;
+            padding: 0;
+            background-color: transparent;
+            box-shadow: none;
+            border-radius: 0;
+        }
+        
+        .music-player {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 400px;
+        }
+        
+        .music-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .music-cover {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .music-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .music-details {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .music-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .music-artist {
+            font-size: 14px;
+            opacity: 0.9;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .audio-player {
+            width: 100%;
+            height: 40px;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: none;
+            outline: none;
+        }
+        
+        .audio-player::-webkit-media-controls-panel {
+            background-color: transparent;
+        }
+        
+        .audio-player::-webkit-media-controls-play-button {
+            background-color: white;
+            border-radius: 50%;
+        }
+        
+        /* 天气消息样式 */
+        .message.weather .message-content {
+            max-width: 400px;
+            padding: 0;
+            background-color: transparent;
+            box-shadow: none;
+            border-radius: 0;
+        }
+        
+        .weather-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 400px;
+        }
+        
+        .weather-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .weather-icon {
+            font-size: 40px;
+            margin-right: 15px;
+        }
+        
+        .weather-location {
+            flex: 1;
+        }
+        
+        .weather-city {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .weather-date {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .weather-temp {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .weather-desc {
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .weather-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .weather-detail {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .weather-detail-label {
+            opacity: 0.9;
+            margin-bottom: 2px;
+        }
+        
+        .weather-detail-value {
+            font-weight: 600;
+        }
+        
+        /* 新闻消息样式 */
+        .message.news .message-content {
+            max-width: 500px;
+            padding: 0;
+            background-color: transparent;
+            box-shadow: none;
+            border-radius: 0;
+        }
+        
+        /* 视频消息样式 */
+        .message.video .message-content {
+            max-width: 500px;
+            padding: 0;
+            background-color: transparent;
+            box-shadow: none;
+            border-radius: 0;
+        }
+        
+        .video-container {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .video-player {
+            width: 100%;
+            max-width: 460px;
+            height: 259px; /* 16:9 aspect ratio */
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+        }
+        
+        .video-info {
+            color: white;
+            text-align: center;
+        }
+        
+        .video-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .video-description {
+            font-size: 12px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        .news-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 500px;
+        }
+        
+        .news-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .news-icon {
+            font-size: 24px;
+            margin-right: 12px;
+        }
+        
+        .news-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .news-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .news-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .news-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .news-item-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+        
+        .news-item-description {
+            font-size: 12px;
+            opacity: 0.9;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+        
+        .news-item-source {
+            font-size: 11px;
+            opacity: 0.7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .news-item-time {
+            font-size: 10px;
+            opacity: 0.6;
+        }
+        
+        .message.user.me .message-content {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        /* AI消息样式 */
+        .message.ai {
+            align-items: flex-start;
+        }
+        
+        .message.ai .message-content {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            position: relative;
+        }
+        
+        .message.ai .message-content:before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: -8px;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 6px 8px 6px 0;
+            border-color: transparent #e8f5e9 transparent transparent;
+        }
+        
+        /* 加载动画 */
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .typing-indicator span {
+            width: 5px;
+            height: 5px;
+            background-color: #666;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        
+        .typing-indicator span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.3;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .input-area {
+            background-color: white;
+            border-top: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .emoji-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        
+        .emoji-item {
+            font-size: 20px;
+            padding: 5px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .emoji-item:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .input-tools {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .tool-btn {
+            background-color: #f0f0f0;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: background-color 0.3s ease;
+        }
+        
+        .tool-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+        
+        #messageInput {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 15px;
+            resize: none;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        
+        #messageInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .at-suggestions {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+            max-height: 100px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+        }
+        
+        .at-suggestion-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .at-suggestion-item:hover,
+        .at-suggestion-item.active {
+            background-color: #e3f2fd;
+        }
+        
+        .at-suggestion-item.ai-assistant {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        
+        .at-suggestion-item.ai-assistant:hover,
+        .at-suggestion-item.ai-assistant.active {
+            background-color: #e8f5e9;
+        }
+        
+        .ai-tag {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .ai-tag:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-send {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+        
+        .btn-send:hover {
+            transform: scale(1.05);
+        }
+        
+        .btn-send:active {
+            transform: scale(1);
+        }
+        
+        .special-commands {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .command-tag {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .command-tag:hover {
+            background-color: #bbdefb;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .user-list {
+                width: 200px; /* 缩小宽度但不隐藏 */
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .input-area {
+                padding: 10px 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header-info h2 {
+                font-size: 18px;
+            }
+            
+            .message-area {
+                padding: 15px 10px;
+            }
+            
+            .message-content {
+                max-width: 90%;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="header-info">
+                <h2>小G聊天室</h2>
+                <p>当前服务器：{{ server_name }}</p>
+            </div>
+            <button class="btn-logout" onclick="logout()">退出</button>
+        </div>
+        
+        <div class="chat-content">
+            <div class="user-list">
+                <h3>在线用户 (0)</h3>
+                <div id="userList">
+                    <!-- 在线用户列表将通过JS动态添加 -->
+                </div>
+            </div>
+            
+            <div class="chat-main">
+                <div class="message-area" id="messageArea">
+                    <div class="message system">
+                        <div class="message-content">欢迎来到小G聊天室！</div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <div class="emoji-panel" id="emojiPanel" style="display: none;">
+                        <span class="emoji-item">😀</span>
+                        <span class="emoji-item">😂</span>
+                        <span class="emoji-item">🤣</span>
+                        <span class="emoji-item">😊</span>
+                        <span class="emoji-item">😍</span>
+                        <span class="emoji-item">😘</span>
+                        <span class="emoji-item">🥰</span>
+                        <span class="emoji-item">😗</span>
+                        <span class="emoji-item">😙</span>
+                        <span class="emoji-item">😚</span>
+                        <span class="emoji-item">😋</span>
+                        <span class="emoji-item">😛</span>
+                        <span class="emoji-item">😜</span>
+                        <span class="emoji-item">🤪</span>
+                        <span class="emoji-item">😝</span>
+                        <span class="emoji-item">🤑</span>
+                        <span class="emoji-item">🤗</span>
+                        <span class="emoji-item">🤭</span>
+                        <span class="emoji-item">🤫</span>
+                        <span class="emoji-item">🤔</span>
+                        <span class="emoji-item">🤐</span>
+                        <span class="emoji-item">😐</span>
+                        <span class="emoji-item">😑</span>
+                        <span class="emoji-item">😶</span>
+                    </div>
+                    
+                    <div class="input-tools">
+                        <button class="tool-btn" onclick="toggleEmojiPanel()">😊 表情</button>
+                        <button class="tool-btn" onclick="requestHistory()">📝 历史</button>
+                        <div class="command-tags">
+                            <span class="command-tag" onclick="insertCommand('/help')">/help</span>
+                            <span class="command-tag" onclick="insertCommand('/list')">/list</span>
+                            <span class="command-tag" onclick="insertCommand('/clear')">/clear</span>
+                            <span class="command-tag ai-tag" onclick="insertCommand('@成小理 ')">@成小理</span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-container">
+                        <div class="input-wrapper">
+                            <textarea id="messageInput" placeholder="输入消息... @成小理 向AI助手提问"></textarea>
+                            <div id="atSuggestions" class="at-suggestions"></div>
+                        </div>
+                        <button class="btn-send">发送</button>
+                    </div>
+                    
+                    <div class="special-commands">
+                        <span class="command-tag" onclick="insertCommand('@成小理')">@成小理</span>
+                        <span class="command-tag" onclick="insertCommand('@音乐一下')">@音乐一下</span>
+                        <span class="command-tag" onclick="insertCommand('@电影')">@电影</span>
+                        <span class="command-tag" onclick="insertCommand('@天气')">@天气</span>
+                        <span class="command-tag" onclick="insertCommand('@新闻')">@新闻</span>
+                        <span class="command-tag" onclick="insertCommand('@小视频')">@小视频</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <!-- 使用多个CDN作为后备，确保Socket.IO库能够加载 -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+    // 检测Socket.IO是否成功加载
+    if (typeof io === 'undefined') {
+        console.warn('Socket.IO CDN加载失败，尝试备用CDN...');
+        // 动态加载备用CDN
+        var script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.min.js';
+        script.onload = function() {
+            console.log('备用Socket.IO CDN加载成功');
+            initSocket();
+        };
+        script.onerror = function() {
+            console.error('所有Socket.IO CDN加载失败');
+            alert('无法连接到聊天服务器，请检查网络连接后刷新页面');
+        };
+        document.head.appendChild(script);
+    } else {
+        console.log('Socket.IO加载成功');
+    }
+        const username = '{{ username }}';
+        const serverId = '{{ server_id }}';
+        const serverName = '{{ server_name }}';
+        const serverUrl = '{{ server_url }}';
+        
+        // 全局变量
+        let socket = null;
+        
+        // 初始化Socket.IO连接函数
+        function initSocket() {
+            try {
+                // 使用相对路径连接当前服务器
+                socket = io.connect(window.location.origin);
+                console.log('正在连接到WebSocket服务器...');
+                
+                // 添加连接状态监听
+                socket.on('connect_error', function(error) {
+                    console.error('WebSocket连接失败:', error);
+                    alert('无法连接到聊天服务器，请检查网络连接');
+                });
+                
+                socket.on('disconnect', function() {
+                    console.log('WebSocket已断开连接');
+                });
+                
+                // 连接成功后加入房间
+                socket.on('connect', function() {
+                    console.log('Connected to server');
+                    socket.emit('join_room', { username: username });
+                });
+                
+                // 接收新消息
+                socket.on('new_message', function(data) {
+                    appendMessage(data);
+                });
+                
+                // 接收AI流式更新
+                socket.on('ai_stream_update', function(data) {
+                    updateAIStreamMessage(data);
+                });
+                
+                // 接收欢迎消息
+                socket.on('welcome_message', function(data) {
+                    appendMessage(data);
+                });
+                
+                // 接收用户加入消息
+                socket.on('user_joined', function(data) {
+                    updateUserList(data.online_users);
+                    appendSystemMessage(`${data.username} 加入了聊天室`, data.time);
+                });
+                
+                // 接收用户离开消息
+                socket.on('user_left', function(data) {
+                    updateUserList(data.online_users);
+                    appendSystemMessage(`${data.username} 离开了聊天室`, data.time);
+                });
+                
+                // 接收历史记录响应
+                socket.on('history_response', function(data) {
+                    appendMessage(data);
+                });
+            } catch (e) {
+                console.error('初始化Socket连接时出错:', e);
+                alert('聊天功能初始化失败，请刷新页面重试');
+            }
+        }
+        
+        // 如果io已定义，直接初始化连接
+        if (typeof io !== 'undefined') {
+            initSocket();
+        }
+        
+
+        
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            // 处理键盘事件
+            const messageInput = $('#messageInput');
+            messageInput.keydown(function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+                if (e.key === 'Escape') {
+                    $('#atSuggestions').hide();
+                }
+            });
+            
+            // 监听@符号输入，显示自动补全建议
+            messageInput.on('input', handleAtSuggestions);
+            
+            // 表情选择
+            $(document).on('click', '.emoji-item', function() {
+                const emoji = $(this).text();
+                const input = $('#messageInput');
+                // 简化表情插入逻辑
+                input.val(input.val() + emoji);
+                input.focus();
+                // 点击表情后可以直接按Enter发送
+                console.log('插入表情:', emoji);
+            });
+            
+            // 为发送按钮添加点击事件监听
+            $('.btn-send').click(function() {
+                sendMessage();
+            });
+        });
+        
+        // 处理@符号自动补全
+        function handleAtSuggestions() {
+            const input = $('#messageInput');
+            const value = input.val();
+            const cursorPos = input[0].selectionStart;
+            const textBeforeCursor = value.substring(0, cursorPos);
+            const lastAtIndex = textBeforeCursor.lastIndexOf('@');
+            
+            // 检查是否需要显示@建议（在单词开头输入@）
+            if (lastAtIndex !== -1 && (lastAtIndex === 0 || /\s/.test(textBeforeCursor[lastAtIndex - 1]))) {
+                // 获取@后的内容
+                const atText = textBeforeCursor.substring(lastAtIndex + 1);
+                // 过滤建议，只显示匹配输入的内容
+                const allSuggestions = ['成小理'];
+                const suggestions = atText ? 
+                    allSuggestions.filter(item => item.toLowerCase().includes(atText.toLowerCase())) : 
+                    allSuggestions;
+                
+                if (suggestions.length > 0) {
+                    showAtSuggestions(suggestions, lastAtIndex, cursorPos);
+                } else {
+                    $('#atSuggestions').hide();
+                }
+            } else {
+                $('#atSuggestions').hide();
+            }
+        }
+        
+        // 显示@建议
+        function showAtSuggestions(suggestions, startIndex, cursorPos) {
+            const container = $('#atSuggestions');
+            container.empty();
+            
+            suggestions.forEach(item => {
+                const suggestionItem = $('<div></div>')
+                    .addClass('at-suggestion-item')
+                    .text('@' + item)
+                    .click(() => {
+                        selectAtSuggestion(item, startIndex, cursorPos);
+                    })
+                    .mouseenter(function() {
+                        $(this).addClass('active');
+                    })
+                    .mouseleave(function() {
+                        $(this).removeClass('active');
+                    });
+                
+                // 为AI助手添加特殊样式标识
+                if (item === '成小理') {
+                    suggestionItem.addClass('ai-assistant');
+                }
+                
+                container.append(suggestionItem);
+            });
+            
+            if (suggestions.length > 0) {
+                container.show();
+                
+                // 添加键盘导航支持
+                const input = $('#messageInput');
+                input.on('keydown.atSuggestions', function(e) {
+                    const items = container.find('.at-suggestion-item');
+                    let activeIndex = items.index(items.filter('.active'));
+                    
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        items.removeClass('active');
+                        activeIndex = (activeIndex + 1) % items.length;
+                        items.eq(activeIndex).addClass('active');
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        items.removeClass('active');
+                        activeIndex = (activeIndex - 1 + items.length) % items.length;
+                        items.eq(activeIndex).addClass('active');
+                    } else if (e.key === 'Enter') {
+                        const activeItem = items.filter('.active');
+                        if (activeItem.length) {
+                            e.preventDefault();
+                            const itemText = activeItem.text().substring(1); // 移除@符号
+                            selectAtSuggestion(itemText, startIndex, cursorPos);
+                        }
+                    }
+                });
+                
+                // 自动选中第一个建议
+                container.find('.at-suggestion-item').first().addClass('active');
+            }
+        }
+        
+        // 选择@建议
+        function selectAtSuggestion(item, startIndex, cursorPos) {
+            const input = $('#messageInput');
+            const value = input.val();
+            const newValue = value.substring(0, startIndex) + '@' + item + ' ' + value.substring(cursorPos);
+            input.val(newValue);
+            $('#atSuggestions').hide();
+            
+            // 移除键盘事件监听
+            input.off('keydown.atSuggestions');
+            
+            input.focus();
+            // 设置光标位置
+            const newCursorPos = startIndex + item.length + 2; // +2 for @ and space
+            input[0].setSelectionRange(newCursorPos, newCursorPos);
+        }
+        
+        // 发送消息
+        function sendMessage() {
+            const message = $('#messageInput').val().trim();
+            if (!socket) {
+                console.error('Socket未初始化');
+                alert('聊天服务未初始化，请刷新页面重试');
+                return;
+            }
+            if (message && socket.connected) {
+                console.log('发送消息:', message);
+                
+                // 添加消息发送前的预处理
+                const processedMessage = message;
+                
+                // 检查是否以@成小理开头（更精确的匹配）
+                const isAtAssistant = processedMessage.trim().toLowerCase().startsWith('@成小理');
+                
+                // 根据是否@成小理，添加相应的标记
+                socket.emit('send_message', {
+                    username: username,
+                    message: processedMessage,
+                    timestamp: new Date().toISOString(),
+                    at_assistant: isAtAssistant
+                });
+                
+                // 清空输入框和建议面板
+                $('#messageInput').val('');
+                $('#atSuggestions').hide();
+            } else if (!socket.connected) {
+                console.error('WebSocket未连接，无法发送消息');
+                alert('网络连接已断开，请刷新页面重试');
+            }
+        }
+        
+        // 存储AI思考消息的ID，用于更新
+        let aiThinkingMessageIds = [];
+        
+        // 添加消息到聊天区域
+        function appendMessage(data) {
+            const messageArea = $('#messageArea');
+            let html = '';
+            
+            if (data.type === 'system') {
+                html = `
+                    <div class="message system">
+                        <div class="message-content">${data.message}</div>
+                    </div>
+                `;
+            } else if (data.type === 'iframe') {
+                // 处理iframe类型消息（电影播放器）
+                const isMe = data.username === username;
+                const messageClass = isMe ? 'user me iframe' : 'user iframe';
+                
+                // 构建iframe消息HTML，不转义HTML内容
+                const avatarText = data.avatar_text || (data.username ? data.username[0] : '?');
+                
+                if (isMe) {
+                    html = `
+                        <div class="message ${messageClass}">
+                            <div class="message-header" style="display: flex; align-items: center;">
+                                <span class="message-time">${data.time}</span>
+                                <span class="message-username">${data.username}</span>
+                                <div class="message-avatar-text" style="margin-left: 8px;">${avatarText}</div>
+                            </div>
+                            <div class="message-content">${data.message}</div>
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div class="message ${messageClass}">
+                            <div class="message-header" style="display: flex; align-items: center;">
+                                <div class="message-avatar-text">${avatarText}</div>
+                                <span class="message-username" style="margin-left: 8px;">${data.username}</span>
+                                <span class="message-time">${data.time}</span>
+                            </div>
+                            <div class="message-content">${data.message}</div>
+                        </div>
+                    `;
+                }
+                
+                // 添加iframe消息到消息区域
+                messageArea.append(html);
+            } else if (data.type === 'music') {
+                // 处理音乐消息
+                const avatarText = data.avatar_text || (data.username ? data.username[0] : '?');
+                
+                // 构建音乐消息HTML
+                html = `
+                    <div class="message music">
+                        <div class="message-header" style="display: flex; align-items: center;">
+                            <div class="message-avatar-text">${avatarText}</div>
+                            <span class="message-username" style="margin-left: 8px;">${data.username}</span>
+                            <span class="message-time">${data.time}</span>
+                        </div>
+                        <div class="message-content">${data.message}</div>
+                    </div>
+                `;
+                
+                messageArea.append(html);
+            } else if (data.type === 'weather') {
+                // 处理天气消息
+                const avatarText = data.avatar_text || (data.username ? data.username[0] : '?');
+                
+                // 获取天气信息
+                const weatherInfo = data.weather_info || {};
+                const city = weatherInfo.city || '未知城市';
+                const temp = weatherInfo.temperature || '--';
+                const desc = weatherInfo.description || '未知天气';
+                const humidity = weatherInfo.humidity || '--';
+                const wind = weatherInfo.wind || '--';
+                const pressure = weatherInfo.pressure || '--';
+                
+                // 根据天气描述选择合适的图标
+                const getWeatherIcon = (description) => {
+                    const descLower = description.toLowerCase();
+                    if (descLower.includes('晴')) return '☀️';
+                    if (descLower.includes('多云') || descLower.includes('阴')) return '☁️';
+                    if (descLower.includes('雨')) return '🌧️';
+                    if (descLower.includes('雪')) return '❄️';
+                    if (descLower.includes('雾') || descLower.includes('霾')) return '🌫️';
+                    if (descLower.includes('雷')) return '⛈️';
+                    return '🌤️';
+                };
+                
+                const weatherIcon = getWeatherIcon(desc);
+                
+                // 构建天气卡片HTML
+                const weatherCardHtml = `
+                    <div class="weather-card">
+                        <div class="weather-header">
+                            <div class="weather-icon">${weatherIcon}</div>
+                            <div class="weather-location">
+                                <div class="weather-city">${city}</div>
+                                <div class="weather-date">${new Date().toLocaleDateString('zh-CN', { 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric',
+                                    weekday: 'long'
+                                })}</div>
+                            </div>
+                        </div>
+                        <div class="weather-temp">${temp}°C</div>
+                        <div class="weather-desc">${desc}</div>
+                        <div class="weather-details">
+                            <div class="weather-detail">
+                                <div class="weather-detail-label">湿度</div>
+                                <div class="weather-detail-value">${humidity}%</div>
+                            </div>
+                            <div class="weather-detail">
+                                <div class="weather-detail-label">风速</div>
+                                <div class="weather-detail-value">${wind}</div>
+                            </div>
+                            <div class="weather-detail">
+                                <div class="weather-detail-label">气压</div>
+                                <div class="weather-detail-value">${pressure}hPa</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 构建完整的天气消息HTML
+                html = `
+                    <div class="message weather">
+                        <div class="message-header" style="display: flex; align-items: center;">
+                            <div class="message-avatar-text">${avatarText}</div>
+                            <span class="message-username" style="margin-left: 8px;">${data.username}</span>
+                            <span class="message-time">${data.time}</span>
+                        </div>
+                        <div class="message-content">${weatherCardHtml}</div>
+                    </div>
+                `;
+                
+                messageArea.append(html);
+            } else if (data.type === 'news') {
+                // 处理新闻消息
+                const avatarText = data.avatar_text || (data.username ? data.username[0] : '?');
+                
+                // 获取新闻列表
+                const newsList = data.news_list || [];
+                
+                // 构建新闻卡片HTML
+                let newsItemsHtml = '';
+                if (newsList.length > 0) {
+                    newsList.forEach((newsItem, index) => {
+                        const title = newsItem.title || '无标题';
+                        const description = newsItem.description || '无描述';
+                        const source = newsItem.source || '未知来源';
+                        const time = newsItem.published_at || new Date().toLocaleDateString('zh-CN');
+                        
+                        newsItemsHtml += `
+                            <div class="news-item">
+                                <div class="news-item-title">${index + 1}. ${escapeHtml(title)}</div>
+                                <div class="news-item-description">${escapeHtml(description)}</div>
+                                <div class="news-item-source">
+                                    <span>来源：${escapeHtml(source)}</span>
+                                    <span class="news-item-time">${time}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    newsItemsHtml = `
+                        <div class="news-item">
+                            <div class="news-item-title">暂无新闻数据</div>
+                            <div class="news-item-description">请稍后再试或检查网络连接</div>
+                        </div>
+                    `;
+                }
+                
+                const newsCardHtml = `
+                    <div class="news-card">
+                        <div class="news-header">
+                            <div class="news-icon">📰</div>
+                            <div class="news-title">今日热点新闻</div>
+                        </div>
+                        <div class="news-list">
+                            ${newsItemsHtml}
+                        </div>
+                    </div>
+                `;
+                
+                // 构建完整的新闻消息HTML
+                html = `
+                    <div class="message news">
+                        <div class="message-header" style="display: flex; align-items: center;">
+                            <div class="message-avatar-text">${avatarText}</div>
+                            <span class="message-username" style="margin-left: 8px;">${data.username}</span>
+                            <span class="message-time">${data.time}</span>
+                        </div>
+                        <div class="message-content">${newsCardHtml}</div>
+                    </div>
+                `;
+                
+                messageArea.append(html);
+            } else if (data.type === 'video') {
+                // 处理视频消息
+                const avatarText = data.avatar_text || (data.username ? data.username[0] : '?');
+                
+                // 构建视频播放器HTML，不转义HTML内容
+                html = `
+                    <div class="message video">
+                        <div class="message-header" style="display: flex; align-items: center;">
+                            <div class="message-avatar-text">${avatarText}</div>
+                            <span class="message-username" style="margin-left: 8px;">${data.username}</span>
+                            <span class="message-time">${data.time}</span>
+                        </div>
+                        <div class="message-content">${data.message}</div>
+                    </div>
+                `;
+                
+                messageArea.append(html);
+            } else if (data.type === 'ai_thinking' || data.type === 'ai') {
+                // 确保使用用户名第一个字，优先使用avatar_text
+                const avatarText = data.avatar_text || (data.username ? data.username[0] : '?');
+                
+                // 如果是思考中消息，记录其ID
+                // 优先使用后端提供的ID，如果没有则自己生成
+                const messageId = data.id || (data.type === 'ai_thinking' ? `ai_thinking_message_${Date.now()}` : `ai_message_${Date.now()}`);
+                if (data.type === 'ai_thinking') {
+                    aiThinkingMessageIds.push(messageId);
+                }
+                
+                // 构建AI消息HTML
+                html = `
+                    <div class="message ai" id="${messageId}">
+                        <div class="message-header" style="display: flex; align-items: center;">
+                            <div class="message-avatar-text">${avatarText}</div>
+                            <span class="message-username" style="margin-left: 8px;">${data.username}</span>
+                            <span class="message-time">${data.time}</span>
+                        </div>
+                        <div class="message-content">${data.type === 'ai_thinking' ? 
+                            '<div class="typing-indicator"><span></span><span></span><span></span></div>' : 
+                            escapeHtml(data.message)
+                        }</div>
+                    </div>
+                `;
+                
+                // 如果是最终的完整响应，且之前有思考消息，替换它
+                if (data.type === 'ai' && aiThinkingMessageIds.length > 0) {
+                    // 找到第一个思考消息并替换
+                    const firstThinkingId = aiThinkingMessageIds[0];
+                    const thinkingElement = $(`#${firstThinkingId}`);
+                    if (thinkingElement.length) {
+                        thinkingElement.replaceWith(html);
+                        // 从数组中移除该ID
+                        aiThinkingMessageIds = aiThinkingMessageIds.filter(id => id !== firstThinkingId);
+                        messageArea.scrollTop(messageArea.prop('scrollHeight'));
+                        return;
+                    }
+                }
+                
+                // 其他情况直接添加
+                messageArea.append(html);
+            } else {
+                const isMe = data.username === username;
+                const messageClass = isMe ? 'user me' : 'user';
+                
+                // 构建消息HTML，包含文字头像
+                const avatarText = data.avatar_text || (data.username ? data.username[0] : '?');
+                
+                if (isMe) {
+                    html = `
+                        <div class="message ${messageClass}">
+                            <div class="message-header" style="display: flex; align-items: center;">
+                                <span class="message-time">${data.time}</span>
+                                <span class="message-username">${data.username}</span>
+                                <div class="message-avatar-text" style="margin-left: 8px;">${avatarText}</div>
+                            </div>
+                            <div class="message-content">${escapeHtml(data.message)}</div>
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div class="message ${messageClass}">
+                            <div class="message-header" style="display: flex; align-items: center;">
+                                <div class="message-avatar-text">${avatarText}</div>
+                                <span class="message-username" style="margin-left: 8px;">${data.username}</span>
+                                <span class="message-time">${data.time}</span>
+                            </div>
+                            <div class="message-content">${escapeHtml(data.message)}</div>
+                        </div>
+                    `;
+                }
+                
+                messageArea.append(html);
+            }
+            
+            // 滚动到底部
+            messageArea.scrollTop(messageArea.prop('scrollHeight'));
+        }
+        
+        // 更新AI流式消息
+        function updateAIStreamMessage(data) {
+            if (!data.streaming || !data.message) return;
+            
+            // 查找最近的AI消息进行更新
+            const messageArea = $('#messageArea');
+            let aiMessages = messageArea.find('.message.ai');
+            
+            // 优化内容渲染，支持更丰富的Markdown格式
+            let formattedContent = escapeHtml(data.message)
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code style="background-color: #f1f1f1; padding: 2px 4px; border-radius: 3px; font-family: monospace;">$1</code>')
+                .replace(/```([\s\S]*?)```/g, '<pre style="background-color: #f5f5f5; padding: 10px; border-radius: 5px; overflow-x: auto; font-family: monospace;">$1</pre>');
+            
+            // 支持标题格式
+            formattedContent = formattedContent
+                .replace(/### (.*?)<br>/g, '<h3 style="margin: 10px 0; font-size: 18px;">$1</h3><br>')
+                .replace(/## (.*?)<br>/g, '<h2 style="margin: 12px 0; font-size: 20px;">$1</h2><br>')
+                .replace(/# (.*?)<br>/g, '<h1 style="margin: 14px 0; font-size: 22px;">$1</h1><br>');
+                
+            // 支持列表格式
+            formattedContent = formattedContent
+                .replace(/\* (.*?)<br>/g, '<ul style="padding-left: 20px;"><li>$1</li></ul>')
+                .replace(/\d\. (.*?)<br>/g, '<ol style="padding-left: 20px;"><li>$1</li></ol>');
+            
+            // 处理多行列表
+            formattedContent = formattedContent.replace(/<\/ul>\s*<ul[^>]*>/g, '');
+            formattedContent = formattedContent.replace(/<\/ol>\s*<ol[^>]*>/g, '');
+            
+            // 检查是否有消息ID
+            if (data.id) {
+                // 如果有ID，直接查找对应消息
+                const targetMessage = $(`#${data.id}`);
+                if (targetMessage.length) {
+                    targetMessage.find('.message-content').html(formattedContent);
+                    // 如果是思考消息，只在数组中标记，但不立即修改ID
+                    if (targetMessage.attr('id').startsWith('ai_thinking_message_')) {
+                        // 从数组中移除旧ID，防止被重复处理
+                        aiThinkingMessageIds = aiThinkingMessageIds.filter(id => id !== data.id);
+                        // 不立即修改ID，保持与后端一致，直到所有流式更新完成
+                    }
+                }
+            } else if (aiMessages.length > 0) {
+                // 更新最后一条AI消息
+                const lastMessage = aiMessages.last();
+                lastMessage.find('.message-content').html(formattedContent);
+            } else if (aiThinkingMessageIds.length > 0) {
+                // 如果只有思考消息，更新它
+                const firstThinkingId = aiThinkingMessageIds[0];
+                const thinkingMessage = $(`#${firstThinkingId}`);
+                if (thinkingMessage.length) {
+                    // 移除loading指示器，替换为实际内容
+                    thinkingMessage.find('.message-content').html(formattedContent);
+                    // 从数组中移除旧ID，但不立即修改消息ID
+                    aiThinkingMessageIds = aiThinkingMessageIds.filter(id => id !== firstThinkingId);
+                }
+            }
+            
+            // 平滑滚动到底部
+            messageArea.animate({ scrollTop: messageArea.prop('scrollHeight') }, 100);
+        }
+        
+        // 添加系统消息
+        function appendSystemMessage(message, time) {
+            appendMessage({
+                type: 'system',
+                message: message,
+                time: time
+            });
+        }
+        
+        // 更新用户列表
+        function updateUserList(users) {
+            const userList = $('#userList');
+            userList.empty();
+            
+            $('.user-list h3').text(`在线用户 (${users.length})`);
+            
+            users.forEach(function(userData) {
+                // 兼容可能的旧格式数据
+                const userUsername = userData.username || userData;
+                const avatarText = userData.avatar_text || userData.avatar || (userUsername ? userUsername[0] : '?');
+                const isCurrentUser = userUsername === username;
+                
+                // 根据用户名生成不同的渐变色
+                const colorHash = userUsername.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                const hue = colorHash % 360;
+                const bgColor = `hsl(${hue}, 70%, 60%)`;
+                
+                const userItem = `
+                    <div class="user-item" style="display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #e0e0e0;">
+                        <div class="avatar-container">
+                            <div class="avatar-text" style="background: ${bgColor}">${avatarText}</div>
+                            <div class="user-status"></div>
+                        </div>
+                        <div class="user-name">${userUsername}${isCurrentUser ? ' (我)' : ''}</div>
+                    </div>
+                `;
+                userList.append(userItem);
+            });
+        }
+        
+        // 请求历史记录
+        function requestHistory() {
+            if (socket && socket.connected) {
+                socket.emit('get_history');
+            } else {
+                console.error('无法请求历史记录：Socket未连接');
+                alert('无法请求历史记录，请检查网络连接');
+            }
+        }
+        
+        // 切换表情面板
+        function toggleEmojiPanel() {
+            const panel = $('#emojiPanel');
+            panel.toggle();
+            console.log('表情面板状态:', panel.is(':visible') ? '显示' : '隐藏');
+        }
+        
+        // 插入特殊命令
+        function insertCommand(command) {
+            const input = $('#messageInput');
+            const current = input.val();
+            
+            // 智能插入命令，根据当前光标位置和内容决定格式
+            const cursorPos = input[0].selectionStart;
+            const prefix = current.substring(0, cursorPos);
+            const suffix = current.substring(cursorPos);
+            
+            // 检查是否需要添加空格
+            const needsPrefixSpace = prefix.length > 0 && !/\s$/.test(prefix);
+            const needsSuffixSpace = suffix.length > 0 && !/^\s/.test(suffix);
+            
+            const newText = prefix + 
+                (needsPrefixSpace ? ' ' : '') + 
+                command + 
+                (needsSuffixSpace ? ' ' : '') + 
+                suffix;
+            
+            input.val(newText);
+            input.focus();
+            
+            // 设置光标位置
+            const newCursorPos = prefix.length + (needsPrefixSpace ? 1 : 0) + command.length + (needsSuffixSpace ? 1 : 0);
+            input[0].setSelectionRange(newCursorPos, newCursorPos);
+        }
+        
+        // 退出登录
+        function logout() {
+            if (socket && socket.connected) {
+                socket.disconnect();
+            }
+            window.location.href = '/';
+        }
+        
+        // HTML转义函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
